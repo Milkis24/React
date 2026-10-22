@@ -1,35 +1,36 @@
 import React, { useState } from 'react';
 import MyButton from './UI/button/MyButton'; 
-import MyInput from './UI/button/input/MyInput';     
-const PostForm = ({create}) => { 
-    const [post, setPost] = useState({title: '', body:''})  
+import MyInput from './UI/input/MyInput'; 
 
-        function addNewPost(e) {
-         e.preventDefault() 
+const PostForm = ({create}) => {   
+      
+       const [post, setPost] = useState({title: '', body: ''})  
+       
+       function addNewPost(e) {
+        e.preventDefault()  
+        e.stopPropagation() 
          const newPost = {
-          ...post, id: Date.now()   
-         }   
+            ...post, id: Date.now()  
+         }  
+         setPost({title: '', body: ''})   
          create(newPost)  
-         setPost({title:'', body:''})  
        }
     return (
-              <form onSubmit={addNewPost}> 
-                        <MyInput
-                        value={post.title} 
-                        onChange={e => setPost({...post, title: e.target.value})} 
-                        type="text"  
-                        placeholder= "Название поста"
-                         />
-                        <MyInput   
-                        value={post.body}  
-                        onChange={e => setPost({...post, body: e.target.value})}    
-                        type="text"  
-                        placeholder="Описание поста"
-                        />
-                        <MyButton type="submit">
-                           Создать пост 
-                        </MyButton> 
-                      </form>    
+         <form >     
+          <MyInput 
+          type = 'text' 
+          placeholder = 'Название поста'
+          value = {post.title} 
+          onChange = {e => setPost({...post, title: e.target.value})}   
+          />  
+          <MyInput  
+           type = 'text'
+            placeholder = 'Описание поста' 
+            value = {post.body}   
+            onChange = {e => setPost({...post, body: e.target.value})}           
+            />    
+           <MyButton onClick = {addNewPost}>Создать пост</MyButton>          
+           </form>  
     );
 };
 

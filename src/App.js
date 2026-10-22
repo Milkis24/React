@@ -1,77 +1,62 @@
-import React, { useMemo, useState } from "react";    
+import React, { useEffect, useMemo, useState } from "react";    
 import './Styles/app.css';          
-import Counter from "./components/Counter";
+import { getValue } from "@testing-library/user-event/dist/utils";
 import PostItem from "./components/PostItem";
 import PostList from "./components/PostList";
+import MyInput from "./components/UI/input/MyInput";
 import MyButton from "./components/UI/button/MyButton";
-import MyInput from "./components/UI/button/input/MyInput";
 import PostForm from "./components/PostForm";
-import MySelect from "./components/UI/button/select/MySelect";
-import { getValue } from "@testing-library/user-event/dist/utils";
+import MySelect from "./components/UI/select/MySelect";
+import MyModal from "./components/UI/modal/MyModal";
+import PostFilter from "./components/PostFilter";
+import { usePosts } from "./hooks/usePosts";
+import axios from "axios"; 
+import PostService from "./API/PostService"; 
+import Loader from "./components/UI/Loader/Loader";
 
-function App() {     
-       const [posts, setPosts] = useState([           
-         {id: 1, title:'JS', body:'s'}, 
-         {id: 2, title:'Py', body:'k'}     
-  
-       ])    
-       
-       const [selectedSort, setSelectedSort] = useState('')   
-       const [searchQuery, setSearchQuery] = useState('')    
+function App() {      
+     const [posts, setPosts] = useState([])        
+     const [filter, setFilter] = useState({sort: '', search: ''})      
+     const [modal, setModal] = useState(false)  
+     const sortedAndSearchedPosts = usePosts(posts, filter.sort, filter.search)   
+     const [isPostLoading, setIsPostLoading] = useState(false)    
 
-       const sortedPosts = useMemo(() => {
-             
-        if(selectedSort) {
-          return [...posts].sort((a,b) => a[selectedSort].localeCompare(b[selectedSort]))
-        }   
-        return posts; 
-       }, [selectedSort, posts]) 
+     useEffect(() => { 
+        fetchPosts()
+     }, [])  
 
-
-       const sortAndSearchPosts = useMemo(() => {
-             return sortedPosts.filter(post => post.title.toLowerCase().includes(searchQuery.toLowerCase()))     
-       }, [searchQuery, sortedPosts])   
-
-       const sortPosts = (sort) => { 
-             setSelectedSort(sort)  
-       } 
-
-       function createPost(newPost) {
-         setPosts([...posts, newPost])  
-       } 
-
-       function removePost(post) {
-           setPosts(posts.filter(p => p.id !== post.id))
-       }
+    async function fetchPosts() {   
+            setIsPostLoading(true)  
+            setTimeout( async () => { 
+                    const posts= await PostService.getAll()    
+         setPosts(posts)   
+         setIsPostLoading(false)
+     }, 1000)       
+     } 
+     function createPost(newPost) { 
+      setPosts([...posts, newPost])    
+      setModal(false) 
+     }  
+     
+     function removePost (post) {
+         setPosts(posts.filter(p => p.id !== post.id)) 
+     }  
   
    return (   
-       <div className="App">   
-            <PostForm create = {createPost}/> 
-            <hr style={{margin: ' 15px 0 '}}/>
-            <div> 
-              <MyInput 
-                value={searchQuery} 
-                onChange={e => setSearchQuery(e.target.value)}  
-                placeholder="Поиск..."   
-
-              />
-              <MySelect   
-                   value={selectedSort} 
-                   onChange={sortPosts}     
-                   defaultValue='Сортировка' 
-                   options={[
-                       {value: 'title', name: 'По названию'}, 
-                       {value: 'body', name: 'По описанию'} 
-
-                   ]}
-               />
-            </div>  
-            {sortAndSearchPosts.length 
-              ?  <PostList remove = {removePost} posts = {sortAndSearchPosts} title={'Список постов '}/>     
-              : <h1 style={{textAlign:'center'}}>Посты не найдены</h1>    
-
-            }         
-           </div>   
+       <div className="App">       
+            <MyButton onClick={fetchPosts}>click me</MyButton>    
+            <MyButton onClick = {() => setModal(true)}>
+               Создать пользователя 
+            </MyButton>
+            <MyModal visible={modal} setVisible={setModal}> 
+           <PostForm create = {createPost}/>    
+               </MyModal>   
+           <PostFilter filter={filter} setFilter={setFilter}/>   
+           {isPostLoading 
+           ? <div style={{display: 'flex', justifyContent:"center", marginTop:'50px'}}><Loader/></div> 
+           : <PostList posts = {sortedAndSearchedPosts} remove = {removePost}/>         
+           }                     
+           </div>    
   );   
 }
 
