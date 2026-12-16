@@ -12,9 +12,9 @@ export const useSortedPosts = (posts, sort) => {
 export const usePosts = (posts, sort, search) => { 
            const sortedPosts = useSortedPosts(posts, sort); 
            
-           const sortedAndSearchedPosts= useMemo(() => {  
+           const sortedAndSearchedPosts= useMemo(() => {   
                      return sortedPosts.filter(post => post.title.toLowerCase().includes(search.toLowerCase())) 
             }, [search,sortedPosts ])   
 
-        return sortedAndSearchedPosts; 
-}
+        return sortedAndSearchedPosts;  
+} 

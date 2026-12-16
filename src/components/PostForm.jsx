@@ -7,14 +7,15 @@ const PostForm = ({create}) => {
        const [post, setPost] = useState({title: '', body: ''})  
        
        function addNewPost(e) {
-        e.preventDefault()  
-        e.stopPropagation() 
+      
+        e.preventDefault()     
          const newPost = {
             ...post, id: Date.now()  
          }  
          setPost({title: '', body: ''})   
          create(newPost)  
        }
+       
     return (
          <form >     
           <MyInput 
